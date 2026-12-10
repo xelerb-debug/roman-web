@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página no encontrada | Román Moreno</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Esta página lleva sus estilos dentro porque GitHub Pages la sirve desde cualquier dirección */
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:32px 20px;background:linear-gradient(#bfe0dc,#eef5ee 70%);color:#12302a;font:18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+  svg{width:min(360px,80vw);height:auto;display:block;margin:0 auto 24px}
+  h1{margin:0 0 10px;font-size:clamp(32px,6vw,52px);line-height:1}
+  p{margin:0 auto 26px;max-width:40ch;color:#33504a}
+  a{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:999px;background:#f2c14b;color:#12302a;font-weight:700;text-decoration:none}
+  a:focus-visible{outline:3px solid #0b7d75;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 360 160" aria-hidden="true">
+    <circle cx="300" cy="40" r="22" fill="#f2c14b"/>
+    <path d="M0 120 60 70l40 24 60-56 60 46 50-30 90 60V160H0Z" fill="#80ae99"/>
+    <path d="M0 160V132Q90 112 180 128T360 124V160Z" fill="#3f7a5c"/>
+    <path d="M150 136h60" stroke="#f4f6f1" stroke-width="4" stroke-dasharray="10 8"/>
+    <g fill="#23553e"><path d="M40 92l12 22h-6l10 18H24l10-18h-6Z"/><path d="M310 96l12 22h-6l10 18h-32l10-18h-6Z"/></g>
+  </svg>
+  <h1>Esta página se ha perdido por la sierra.</h1>
+  <p>La dirección no existe o ha cambiado. Vuelve al inicio y lo encontrarás todo allí.</p>
+  <a id="home" href="/">Volver al inicio</a>
+</main>
+<script>
+  /* Si el repositorio de GitHub tiene otro nombre, cámbialo aquí */
+  var REPO = 'roman-web';
+  if (location.hostname.slice(-10) === 'github.io' && location.pathname.indexOf('/' + REPO + '/') === 0) {
+    document.getElementById('home').href = '/' + REPO + '/';
+  }
+</script>
+</body>
+</html>
