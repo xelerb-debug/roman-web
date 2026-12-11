@@ -9,13 +9,74 @@
   /* Tu número de WhatsApp: prefijo de país + número, sin espacios ni "+" */
   var PHONE = '34634852066';
 
-  var PLANS = {
-    google: 'Ficha de Google (49 €)',
-    sencilla: 'Web sencilla (149 €)',
-    completa: 'Web completa (290 €)',
-    mantenimiento: 'Mantenimiento (12 €/mes)',
-    renovar: 'Renovar mi web'
+  /* Idioma de la página: <html lang="es"> o <html lang="en"> */
+  var EN = document.documentElement.lang === 'en';
+  var T = EN ? {
+    plans: {
+      google: 'Google Business Profile (€49)',
+      sencilla: 'Simple website (€149)',
+      completa: 'Full website (€290)',
+      mantenimiento: 'Maintenance (€12/month)',
+      renovar: 'Redo my website'
+    },
+    themeDark: 'Show the page in day mode', themeLight: 'Show the page in night mode',
+    themeDarkT: 'Day mode', themeLightT: 'Night mode',
+    days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], calLabel: 'Sample calendar', free: 'Free', busy: 'Booked',
+    where: 'Find us', wa: 'Message us on WhatsApp',
+    planHint: 'Recommended package: ', want: 'I want a website like this',
+    likeMsg: function (tab) { return 'I like the ' + tab.toLowerCase() + ' example.'; },
+    searches: [
+      'where to eat in Riopar',
+      'cottage Riopar with fireplace',
+      'bakery Elche de la Sierra',
+      'canyoning Sierra de Alcaraz',
+      'kayak tour near me',
+      'hairdresser Elche de la Sierra'
+    ],
+    locale: 'en-GB', money: function (n) { return '€' + n; },
+    month: ' month.', months: ' months.',
+    pays: function (w, m, unit) { return 'The full website (€' + w + ') pays for itself in about ' + m + unit; },
+    small: 'With these numbers, start with the Google Business Profile (€49) or the simple website (€149).',
+    missing: 'Write your name and your business name so I can prepare the message.',
+    msg: function (n, b, town, plan, extra) {
+      return 'Hi Román, I\'m ' + n + ' from ' + b + (town ? ' (' + town + ')' : '') + '. I\'d like to see a free sample website.' +
+        (plan ? ' I\'m interested in: ' + plan + '.' : '') + (extra ? ' ' + extra : '');
+    },
+    opening: 'Opening WhatsApp with your message. If it doesn\'t open, ', here: 'tap here', orMail: ' or email me at xelerb@gmail.com.'
+  } : {
+    plans: {
+      google: 'Ficha de Google (49 €)',
+      sencilla: 'Web sencilla (149 €)',
+      completa: 'Web completa (290 €)',
+      mantenimiento: 'Mantenimiento (12 €/mes)',
+      renovar: 'Renovar mi web'
+    },
+    themeDark: 'Ver la página de día', themeLight: 'Ver la página de noche',
+    themeDarkT: 'Ver de día', themeLightT: 'Ver de noche',
+    days: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], calLabel: 'Calendario de ejemplo', free: 'Libre', busy: 'Ocupado',
+    where: 'Dónde estamos', wa: 'Escríbenos por WhatsApp',
+    planHint: 'Paquete recomendado: ', want: 'Quiero una web así',
+    likeMsg: function (tab) { return 'Me gusta el ejemplo de ' + tab.toLowerCase() + '.'; },
+    searches: [
+      'dónde comer en Riopar',
+      'casa rural Riopar con chimenea',
+      'panadería Elche de la Sierra',
+      'barranquismo Sierra de Alcaraz',
+      'taller mecánico cerca de mí',
+      'peluquería Elche de la Sierra'
+    ],
+    locale: 'es-ES', money: function (n) { return n + ' €'; },
+    month: ' mes.', months: ' meses.',
+    pays: function (w, m, unit) { return 'La web completa (' + w + ' €) se paga sola en unos ' + m + unit; },
+    small: 'Con estas cifras, lo mejor es empezar por la ficha de Google (49 €) o la web sencilla (149 €).',
+    missing: 'Escribe tu nombre y el nombre de tu negocio para preparar el mensaje.',
+    msg: function (n, b, town, plan, extra) {
+      return 'Hola, Román. Soy ' + n + ', de ' + b + (town ? ' (' + town + ')' : '') + '. Me gustaría ver una web de muestra.' +
+        (plan ? ' Me interesa: ' + plan + '.' : '') + (extra ? ' ' + extra : '');
+    },
+    opening: 'Abriendo WhatsApp con tu mensaje. Si no se abre, ', here: 'pulsa aquí', orMail: ' o escríbeme a xelerb@gmail.com.'
   };
+  var PLANS = T.plans;
 
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
@@ -33,8 +94,8 @@
   function paintTheme(t) {
     var dark = t === 'dark';
     themeBtn.setAttribute('aria-pressed', String(dark));
-    themeBtn.setAttribute('aria-label', dark ? 'Ver la página de día' : 'Ver la página de noche');
-    themeBtn.title = dark ? 'Ver de día' : 'Ver de noche';
+    themeBtn.setAttribute('aria-label', dark ? T.themeDark : T.themeLight);
+    themeBtn.title = dark ? T.themeDarkT : T.themeLightT;
     if (themeMeta) themeMeta.setAttribute('content', dark ? '#0b1726' : '#f4f6f1');
   }
   if (themeBtn) {
@@ -99,15 +160,15 @@
   }
 
   function calendar(cal) {
-    var head = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(function (h) { return '<span class="h">' + h + '</span>'; }).join('');
+    var head = T.days.map(function (h) { return '<span class="h">' + h + '</span>'; }).join('');
     var cells = '';
     for (var e = 0; e < cal.offset; e++) cells += '<span class="e"></span>';
     for (var day = 1; day <= cal.days; day++) {
       var busy = cal.busy.indexOf(day) !== -1;
       cells += '<span' + (busy ? ' class="busy"' : '') + '>' + day + '</span>';
     }
-    return '<div class="d-cal" aria-label="Calendario de ejemplo">' + head + cells + '</div>' +
-      '<div class="d-legend"><span><i style="background:#e9f4ee"></i>Libre</span><span><i style="background:#f1f1f1"></i>Ocupado</span></div>';
+    return '<div class="d-cal" aria-label="' + T.calLabel + '">' + head + cells + '</div>' +
+      '<div class="d-legend"><span><i style="background:#e9f4ee"></i>' + T.free + '</span><span><i style="background:#f1f1f1"></i>' + T.busy + '</span></div>';
   }
 
   function renderScreen(d) {
@@ -132,8 +193,8 @@
       }
       html += '</div>';
     });
-    html += '<div class="d-sec"><h4>Dónde estamos</h4><div class="d-map">' + miniMap(d) + '</div></div>';
-    html += '<div class="d-wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>Escríbenos por WhatsApp</div>';
+    html += '<div class="d-sec"><h4>' + T.where + '</h4><div class="d-map">' + miniMap(d) + '</div></div>';
+    html += '<div class="d-wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>' + T.wa + '</div>';
     screen.style.setProperty('--c', d.color);
     screen.innerHTML = html;
     screen.scrollTop = 0;
@@ -144,8 +205,8 @@
     why.innerHTML =
       '<h3>' + esc(d.why.title) + '</h3>' +
       '<ul>' + d.why.items.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' +
-      (plan ? '<p class="plan-hint">Paquete recomendado: <b>' + esc(plan) + '</b></p>' : '') +
-      '<a class="btn" href="#contacto" data-plan="' + esc(d.why.plan) + '" data-msg="Me gusta el ejemplo de ' + esc(d.tab.toLowerCase()) + '.">Quiero una web así</a>';
+      (plan ? '<p class="plan-hint">' + T.planHint + '<b>' + esc(plan) + '</b></p>' : '') +
+      '<a class="btn" href="#contacto" data-plan="' + esc(d.why.plan) + '" data-msg="' + esc(T.likeMsg(d.tab)) + '">' + T.want + '</a>';
   }
 
   function show(i, focus) {
@@ -188,14 +249,7 @@
 
   /* ---------- Búsquedas que se escriben solas ---------- */
   var typed = $('#typed');
-  var SEARCHES = [
-    'dónde comer en Riopar',
-    'casa rural Riopar con chimenea',
-    'panadería Elche de la Sierra',
-    'barranquismo Sierra de Alcaraz',
-    'taller mecánico cerca de mí',
-    'peluquería Elche de la Sierra'
-  ];
+  var SEARCHES = T.searches;
   if (typed && !reduceMotion && 'IntersectionObserver' in window) {
     var si = 0, sj = SEARCHES[0].length, deleting = true, timer = null, running = false;
     var tick = function () {
@@ -223,13 +277,13 @@
   var calc = $('#calc');
   if (calc) {
     var WEB_COMPLETA = 290;
-    var money = function (n) { return Math.round(n).toLocaleString('es-ES') + ' €'; };
+    var money = function (n) { return T.money(Math.round(n).toLocaleString(T.locale)); };
     var updateCalc = function () {
       var price = +calc.price.value;
       var nights = +calc.nights.value;
       var fee = +calc.fee.value;
       var direct = +calc.direct.value;
-      calc.oPrice.value = price + ' €';
+      calc.oPrice.value = T.money(price);
       calc.oNights.value = String(nights);
       calc.oFee.value = fee + ' %';
       calc.oDirect.value = direct + ' %';
@@ -240,8 +294,8 @@
       $('#cAno').textContent = money(saving * 12);
       var months = saving > 0 ? Math.ceil(WEB_COMPLETA / saving) : Infinity;
       $('#cPay').textContent = months <= 24
-        ? 'La web completa (' + WEB_COMPLETA + ' €) se paga sola en unos ' + months + (months === 1 ? ' mes.' : ' meses.')
-        : 'Con estas cifras, lo mejor es empezar por la ficha de Google (49 €) o la web sencilla (149 €).';
+        ? T.pays(WEB_COMPLETA, months, months === 1 ? T.month : T.months)
+        : T.small;
     };
     calc.addEventListener('input', updateCalc);
     updateCalc();
@@ -271,7 +325,7 @@
       });
       if (missing.length) {
         out.className = 'out on err';
-        out.textContent = 'Escribe tu nombre y el nombre de tu negocio para preparar el mensaje.';
+        out.textContent = T.missing;
         $('#' + missing[0]).focus();
         return;
       }
@@ -279,23 +333,20 @@
       var pueblo = val('pueblo');
       var plan = PLANS[planSelect.value];
       var extra = val('mensaje');
-      var msg = 'Hola, Román. Soy ' + val('nombre') + ', de ' + val('negocio') +
-        (pueblo ? ' (' + pueblo + ')' : '') + '. Me gustaría ver una web de muestra.' +
-        (plan ? ' Me interesa: ' + plan + '.' : '') +
-        (extra ? ' ' + extra : '');
+      var msg = T.msg(val('nombre'), val('negocio'), pueblo, plan, extra);
       var url = 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(msg);
 
       window.open(url, '_blank', 'noopener');
 
       out.className = 'out on';
-      out.textContent = 'Abriendo WhatsApp con tu mensaje. Si no se abre, ';
+      out.textContent = T.opening;
       var link = document.createElement('a');
       link.href = url;
       link.target = '_blank';
       link.rel = 'noopener';
-      link.textContent = 'pulsa aquí';
+      link.textContent = T.here;
       out.appendChild(link);
-      out.appendChild(document.createTextNode(' o escríbeme a xelerb@gmail.com.'));
+      out.appendChild(document.createTextNode(T.orMail));
     });
   }
 
